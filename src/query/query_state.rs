@@ -91,7 +91,7 @@ pub struct QueryState {
     /// Array sample size for autocomplete
     array_sample_size: usize,
     /// When false, skip building `last_successful_result_for_context`. Set
-    /// once at startup from `app.ai.enabled && app.ai.configured`.
+    /// once at startup from `app.ai.configured`.
     ai_active: bool,
 }
 

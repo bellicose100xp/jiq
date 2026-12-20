@@ -436,7 +436,8 @@ default_pattern = "jiq-{timestamp}.json"
 array_sample_size = 10
 
 [ai]
-# Enable AI assistant
+# true: the AI popup opens at launch and sends a request on every query change
+# false: the popup stays hidden and sends nothing until you press Ctrl+A or Ctrl+G
 # For faster responses, prefer lightweight models:
 # - Anthropic: claude-haiku-4-5-20251001
 # - OpenAI: gpt-4o-mini

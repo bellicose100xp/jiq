@@ -223,33 +223,3 @@ fn test_config_error_includes_correct_provider_for_missing_api_key() {
         panic!("Expected NotConfigured error");
     }
 }
-
-#[test]
-fn test_config_error_includes_correct_provider_for_disabled() {
-    let config = AiConfig {
-        enabled: false,
-        provider: Some(AiProviderType::Anthropic),
-        anthropic: AnthropicConfig {
-            max_tokens: 512,
-            effort: None,
-            context_1m: false,
-            api_key: Some("valid-key".to_string()),
-            model: Some("claude-3-haiku".to_string()),
-        },
-        bedrock: BedrockConfig::default(),
-        openai: OpenAiConfig::default(),
-        gemini: GeminiConfig::default(),
-        max_context_length: TEST_MAX_CONTEXT_LENGTH,
-        extra_instructions: None,
-        request_timeout_secs: 120,
-    };
-
-    let result = AsyncAiProvider::from_config(&config);
-    assert!(result.is_err());
-
-    if let Err(AiError::NotConfigured { provider, .. }) = result {
-        assert_eq!(provider, "Anthropic");
-    } else {
-        panic!("Expected NotConfigured error");
-    }
-}

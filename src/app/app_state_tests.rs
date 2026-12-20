@@ -392,6 +392,39 @@ fn test_new_with_gemini_provider() {
     assert!(app.ai.configured);
 }
 
+#[test]
+fn test_ai_context_cache_built_when_configured_but_disabled() {
+    use crate::config::ai_types::{AiConfig, AiProviderType, OpenAiConfig};
+
+    let config = Config {
+        ai: AiConfig {
+            enabled: false,
+            provider: Some(AiProviderType::Openai),
+            openai: OpenAiConfig {
+                api_key: Some("test-key".to_string()),
+                model: Some("gpt-4".to_string()),
+                base_url: None,
+                effort: None,
+            },
+            ..Default::default()
+        },
+        ..Default::default()
+    };
+
+    let mut app = App::new_with_loader(create_test_loader(r#"{"a":1}"#.to_string()), &config);
+    app.poll_file_loader();
+
+    assert!(!app.ai.visible, "enabled = false keeps the popup hidden");
+    assert!(
+        app.query
+            .as_ref()
+            .unwrap()
+            .last_successful_result_for_context
+            .is_some(),
+        "a request opened later with Ctrl+A needs the result context"
+    );
+}
+
 /// Shared JSON fixture for source-picker / path-at-row tests below.
 const PICKER_JSON: &str = r#"{"a":1}"#;
 

@@ -178,6 +178,8 @@ provider = "anthropic"    # "anthropic", "openai", "gemini", or "bedrock"
 max_context_length = 100000  # characters of JSON context sent to AI (default 100k)
 ```
 
+With `enabled = true` the popup opens at launch and sends a request each time the query changes. Set `enabled = false` to keep it hidden and send nothing until you press **Ctrl+A** or **Ctrl+G**. Hide the popup again and the requests stop.
+
 ### Anthropic
 
 ```toml
