@@ -28,8 +28,8 @@ mod round2_coverage_tests {
     use crate::config::ai_types::TEST_MAX_CONTEXT_LENGTH;
     use std::sync::mpsc;
 
-    /// Build a config with `enabled: false` for the given provider, populating that
-    /// provider's credentials so the disabled-mode branch is the only thing that can fail.
+    /// Build a fully-credentialed config with `enabled: false` for the given provider:
+    /// the popup starts hidden and the provider serves requests on demand.
     fn disabled_config_for(provider: AiProviderType) -> AiConfig {
         let mut config = AiConfig {
             enabled: false,
@@ -88,12 +88,12 @@ mod round2_coverage_tests {
         config
     }
 
-    // Drives the per-provider name arms inside the `!config.enabled` block (lines 106-108).
-    // The existing disabled tests only use Anthropic (line 105), so Bedrock/OpenAI/Gemini
-    // name arms — and the lowercased remediation hint — were untested.
+    // `enabled = false` only hides the popup at startup. Ctrl+A / Ctrl+G still reach the
+    // provider, so every provider must build from a disabled config.
     #[test]
-    fn test_async_from_config_disabled_bedrock_openai_gemini() {
+    fn test_async_from_config_builds_provider_when_disabled() {
         let cases = [
+            (AiProviderType::Anthropic, "Anthropic"),
             (AiProviderType::Bedrock, "Bedrock"),
             (AiProviderType::Openai, "OpenAI"),
             (AiProviderType::Gemini, "Gemini"),
@@ -101,32 +101,14 @@ mod round2_coverage_tests {
 
         for (provider_type, expected_name) in cases {
             let config = disabled_config_for(provider_type);
-            let result = AsyncAiProvider::from_config(&config);
+            let provider = AsyncAiProvider::from_config(&config).unwrap_or_else(|e| {
+                panic!(
+                    "disabled {:?} config should build a provider, got {:?}",
+                    provider_type, e
+                )
+            });
 
-            match result {
-                Err(AiError::NotConfigured { provider, message }) => {
-                    assert_eq!(
-                        provider, expected_name,
-                        "disabled-mode provider name for {:?}",
-                        provider_type
-                    );
-                    assert!(
-                        message.contains("disabled"),
-                        "message should mention disabled: {}",
-                        message
-                    );
-                    assert!(
-                        message.contains(&expected_name.to_lowercase()),
-                        "message should embed lowercased provider name '{}': {}",
-                        expected_name.to_lowercase(),
-                        message
-                    );
-                }
-                other => panic!(
-                    "Expected NotConfigured for disabled {:?}, got {:?}",
-                    provider_type, other
-                ),
-            }
+            assert_eq!(provider.provider_name(), expected_name);
         }
     }
 

@@ -101,22 +101,6 @@ impl AsyncAiProvider {
                     .to_string(),
         })?;
 
-        if !config.enabled {
-            let provider_name = match provider_type {
-                AiProviderType::Anthropic => "Anthropic",
-                AiProviderType::Bedrock => "Bedrock",
-                AiProviderType::Openai => "OpenAI",
-                AiProviderType::Gemini => "Gemini",
-            };
-            return Err(AiError::NotConfigured {
-                provider: provider_name.to_string(),
-                message: format!(
-                    "AI is disabled. Set 'enabled = true' in [ai] section with provider = \"{}\". See https://github.com/bellicose100xp/jiq#configuration for setup instructions.",
-                    provider_name.to_lowercase()
-                ),
-            });
-        }
-
         // 0 disables the timeout; anything else bounds the whole request
         let timeout = (config.request_timeout_secs > 0)
             .then(|| std::time::Duration::from_secs(config.request_timeout_secs));

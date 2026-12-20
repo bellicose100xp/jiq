@@ -67,6 +67,8 @@ extra_instructions   = ""            # optional guidance appended to every AI pr
 request_timeout_secs = 120           # whole-request timeout; 0 disables it
 ```
 
+`enabled` sets how the popup starts. With `true` it opens at launch and sends a request each time the query changes. With `false` it stays hidden and jiq sends nothing until you open it with <kbd>Ctrl</kbd>+<kbd>A</kbd> or <kbd>Ctrl</kbd>+<kbd>G</kbd>.
+
 | Provider | Recommended model |
 |:---|:---|
 | Anthropic | `claude-haiku-4-5-20251001` |
